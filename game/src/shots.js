@@ -1,0 +1,70 @@
+// The screenshot scenes behind ?shot=start|dialogue|puzzle|ending.
+// Each one sets the real game state to a fixed, deterministic moment —
+// the same state a player reaches by playing — and freezes the clock,
+// so the frame is what a short game really looks like and the same
+// shot always gives the same frame.
+import { createInitialState, FLOOR } from './state.js';
+import { DIALOGUE } from './dialogue.js';
+import { addItem } from './inventory.js';
+
+/**
+ * Set `state` to the named scene (start, dialogue, puzzle or ending;
+ * any other name is start) and return the screen to draw over it.
+ */
+export function stageShot(name, state) {
+  const fresh = createInitialState();
+  fresh.shotMode = true;
+  fresh.showAllLabels = true;
+  fresh.screen = 'play';
+  fresh.time = 3.0; // frozen clock: the beam, the waves, the gulls hold still
+  if (name === 'dialogue') {
+    fresh.flags.metBram = true;
+    fresh.mira.x = 660;
+    fresh.mira.y = FLOOR.cottage;
+    fresh.mira.targetX = 660;
+    fresh.mira.face = -1;
+    fresh.dialogue = DIALOGUE.bramTask;
+  } else if (name === 'puzzle') {
+    fresh.flags.metBram = true;
+    fresh.flags.gotKey = true;
+    fresh.flags.chestOpen = true;
+    fresh.flags.gotOil = true;
+    addItem(fresh, 'key');
+    addItem(fresh, 'oilcan');
+    fresh.mira.x = 1000;
+    fresh.mira.y = FLOOR.cottage;
+    fresh.mira.targetX = 1000;
+    fresh.mira.face = 1;
+    fresh.dialogue = {
+      speaker: 'Mira',
+      text: 'Oil can taken. The lamp outside is waiting — and the dark is coming on fast.',
+      choices: [{ label: 'Continue', goto: null }],
+    };
+  } else if (name === 'ending') {
+    fresh.scene = 'cliff';
+    fresh.flags.metBram = true;
+    fresh.flags.gotKey = true;
+    fresh.flags.chestOpen = true;
+    fresh.flags.gotOil = true;
+    fresh.flags.lampFilled = true;
+    fresh.flags.lampLit = true;
+    fresh.mira.x = 900;
+    fresh.mira.y = FLOOR.cliff;
+    fresh.mira.targetX = 900;
+    fresh.mira.face = 1;
+    fresh.bram.x = 240;
+    fresh.bram.y = FLOOR.cliff;
+    fresh.dialogue = DIALOGUE.bramEnding;
+  } else {
+    // start: the cover — the cottage at dusk, Mira mid-room, Bram's
+    // first line on screen, the pack holding notebook and matches.
+    fresh.mira.x = 520;
+    fresh.mira.y = FLOOR.cottage;
+    fresh.mira.targetX = 520;
+    fresh.mira.face = -1;
+    fresh.dialogue = DIALOGUE.bramIntro;
+  }
+  // Copy the staged state into the live one, field by field.
+  for (const key of Object.keys(fresh)) state[key] = fresh[key];
+  return state.screen;
+}
