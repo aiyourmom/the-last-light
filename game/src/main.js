@@ -25,8 +25,9 @@ let lastTime = performance.now();
 const params = new URLSearchParams(window.location.search);
 const shot = params.get('shot');
 if (shot) {
-  stageShot(shot, state);
-  state.screen = 'play';
+  // stageShot returns the screen for the scene — 'play' for the four
+  // play scenes, 'ending' for the finale shot's true ending screen.
+  state.screen = stageShot(shot, state);
   status.textContent = `The Last Light — screenshot scene ${shot}.`;
 }
 
